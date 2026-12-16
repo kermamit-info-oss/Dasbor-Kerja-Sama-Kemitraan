@@ -291,7 +291,26 @@ footer{padding:26px 0 36px;color:var(--muted);font-size:12px;text-align:center}
 #pwModal .ok{background:var(--primary);color:#fff}
 #pwModal .cancel{background:var(--mute-soft);color:var(--text)}
 </style>
-</head>
+<style id="expscroll">
+#expiring{max-height:520px;overflow-y:auto;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent);mask-image:linear-gradient(to bottom,#000 88%,transparent);padding-bottom:28px}
+#expiring .exp-grp{position:sticky;top:0;z-index:1;background:var(--surface);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 0 6px;border-bottom:1px solid var(--border)}
+#expiring .exp-grp.bad{color:var(--bad)}
+</style><style id="ganttrows">
+/* Timeline: tampil 20 baris, sisanya di-scroll; judul bulan & tanggal tetap di atas */
+#ganttScroll{max-height:calc(38px + 35px + 38px * 20);overflow:auto}
+#gantt .g-month{position:sticky;top:0;z-index:3}
+#gantt .g-day.g-head{position:sticky;top:38px;z-index:3}
+#gantt .g-label.g-head{position:sticky;top:0;left:0;z-index:5}
+</style><style id="expdetail">
+#expiring details.exp-d>summary{list-style:none;cursor:pointer}
+#expiring details.exp-d>summary::-webkit-details-marker{display:none}
+#expiring details.exp-d>summary:hover{background:var(--surface-2)}
+#expiring details.exp-d[open]>summary{background:var(--primary-soft)}
+#expiring .exp-det{padding:8px 10px 12px;background:var(--surface-2);border-radius:0 0 10px 10px;margin-bottom:6px;font-size:12.5px}
+#expiring .exp-det h5{margin:8px 0 2px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#expiring .exp-det h5:first-child{margin-top:0}
+#expiring .exp-det p{margin:0;white-space:pre-line;line-height:1.5}
+</style></head>
 <body>
 <header class="hero">
   <div class="wrap">
@@ -368,7 +387,7 @@ footer{padding:26px 0 36px;color:var(--muted);font-size:12px;text-align:center}
       <div class="hbars" id="bidang"><div class="hbar" title="Sinergi Tugas dan Fungsi"><span class="nm">Sinergi Tugas dan Fungsi</span><span class="tr"><i style="width:35%;animation-delay:0ms"></i></span><b>14</b></div><div class="hbar" title="Pendayagunaan SDM"><span class="nm">Pendayagunaan SDM</span><span class="tr"><i style="width:22.5%;animation-delay:40ms"></i></span><b>9</b></div><div class="hbar" title="Sinergi Program MBG"><span class="nm">Sinergi Program MBG</span><span class="tr"><i style="width:20%;animation-delay:80ms"></i></span><b>8</b></div><div class="hbar" title="Riset, Edukasi dan/atau Pelatihan SDM"><span class="nm">Riset, Edukasi dan/atau Pelatihan SDM</span><span class="tr"><i style="width:15%;animation-delay:120ms"></i></span><b>6</b></div><div class="hbar" title="Penyediaan dan/atau Pengelolaan Logistik/Bahan Pangan"><span class="nm">Penyediaan dan/atau Pengelolaan Logistik/Bahan Pangan</span><span class="tr"><i style="width:10%;animation-delay:160ms"></i></span><b>4</b></div><div class="hbar" title="Layanan Jasa Keuangan/Perbankan"><span class="nm">Layanan Jasa Keuangan/Perbankan</span><span class="tr"><i style="width:10%;animation-delay:200ms"></i></span><b>4</b></div><div class="hbar" title="Penyediaan dan Pemanfaatan Digitalisasi Informasi"><span class="nm">Penyediaan dan Pemanfaatan Digitalisasi Informasi</span><span class="tr"><i style="width:7.5%;animation-delay:240ms"></i></span><b>3</b></div><div class="hbar" title="Penyediaan, Pengelolaan Sarana Logistik/Bahan Pangan"><span class="nm">Penyediaan, Pengelolaan Sarana Logistik/Bahan Pangan</span><span class="tr"><i style="width:2.5%;animation-delay:280ms"></i></span><b>1</b></div><div class="hbar" title="Pemanfaatan layanan jasa perbankan"><span class="nm">Pemanfaatan layanan jasa perbankan</span><span class="tr"><i style="width:2.5%;animation-delay:320ms"></i></span><b>1</b></div><div class="hbar" title="Pengamanan dan Penegakan Hukum"><span class="nm">Pengamanan dan Penegakan Hukum</span><span class="tr"><i style="width:2.5%;animation-delay:360ms"></i></span><b>1</b></div><div class="hbar" title="Hibah Peralatan SPPG"><span class="nm">Hibah Peralatan SPPG</span><span class="tr"><i style="width:2.5%;animation-delay:400ms"></i></span><b>1</b></div><div class="hbar" title="Inisiatif yang berkontribusi pada kemajuan gizi, balita, peserta didik, ibu hamil, dan menyesui di Indonesia"><span class="nm">Inisiatif yang berkontribusi pada kemajuan gizi, balita, peserta didik, ibu hamil, dan menyesui di Indonesia</span><span class="tr"><i style="width:2.5%;animation-delay:440ms"></i></span><b>1</b></div><div class="hbar" title="Topik lainnya"><span class="nm">Topik lainnya</span><span class="tr"><i style="width:100%;animation-delay:480ms;background:var(--c6)"></i></span><b>40</b></div><div class="hbar" title="Belum dikategorikan"><span class="nm">Belum dikategorikan</span><span class="tr"><i style="width:35%;animation-delay:520ms;background:var(--c6)"></i></span><b>14</b></div></div>
     </div>
     <div class="card panel">
-      <div class="panel-head"><div><h2>Perlu perhatian</h2><p class="hint">MoU &amp; PKS yang berakhir dalam 12 bulan ke depan</p></div></div>
+      <div class="panel-head"><div><h2>Perlu perhatian</h2><p class="hint">MoU &amp; PKS yang sudah berakhir atau berakhir dalam 12 bulan ke depan. Klik untuk melihat tentang &amp; ruang lingkup.</p></div></div>
       <div class="exp-list" id="expiring"><div class="exp-item"><div><div class="n">Krakatau Steel</div><div class="d">Berakhir 16 Sep 2026</div></div><div><span class="chip bad">Berakhir 59 hr lalu</span></div></div><div class="exp-item"><div><div class="n">Danone / Sarihusada Generasi Mahardika</div><div class="d">Berakhir 28 Mei 2027</div></div><div><span class="chip info">195 hr lagi</span></div></div></div>
     </div>
   </div>
@@ -679,7 +698,39 @@ const DOC_UNLOCK_KEY = "bgn-doc-unlocked";
     e.preventDefault(); e.stopPropagation();
     openModal(a.href);
   }, true);
+  // Klik tengah / Ctrl+klik juga harus lewat password
+  document.addEventListener('auxclick', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.closest('#pwModal')) return;
+    if (!/^https?:\/\//i.test(a.getAttribute('href') || '')) return;
+    if (isUnlocked()) return;
+    e.preventDefault(); e.stopPropagation();
+    openModal(a.href);
+  }, true);
+  // Klik kanan pada link terkunci tidak memunculkan menu salin/buka link
+  document.addEventListener('contextmenu', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || isUnlocked()) return;
+    if (/^https?:\/\//i.test(a.getAttribute('href') || '')) e.preventDefault();
+  }, true);
+  // Sembunyikan alamat link yang tampil sebagai teks (diganti label) dan di tooltip
+  const URL_RE = /https?:\/\/[^\s"'<>|]+/gi;
+  function maskLinks(root){
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('a[href^="http"]').forEach(a => {
+      if (/^\s*https?:\/\//i.test(a.textContent)) a.textContent = '🔒 Buka dokumen';
+      a.removeAttribute('title');
+    });
+    root.querySelectorAll('[data-tip]').forEach(el => {
+      const t = el.getAttribute('data-tip');
+      if (t && URL_RE.test(t)) { URL_RE.lastIndex = 0; el.setAttribute('data-tip', t.replace(URL_RE, '🔒 dokumen tersedia')); }
+      URL_RE.lastIndex = 0;
+    });
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) maskLinks(n.parentNode || n); })))
+    .observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => {
+    maskLinks(document);
     document.getElementById('pwOk').onclick = submit;
     document.getElementById('pwCancel').onclick = closeModal;
     document.getElementById('pwInput').onkeydown = e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') closeModal(); };
@@ -1213,12 +1264,17 @@ function initApp() {
     hbars($('#bidang'), top);
   }
   function renderExpiring(){
-    const lst = [...MOU.map(m => ({...m, tipe:'MoU'})), ...DATA.pks.map(p => ({...p, tipe:'PKS'}))].filter(m => m.e && m.left >= -90 && m.left <= 365).sort((a, b) => a.e - b.e);
-    $('#expiring').innerHTML = lst.length ? lst.map(m => {
+    const lst = [...MOU.map(m => ({...m, tipe:'MoU'})), ...DATA.pks.map(p => ({...p, tipe:'PKS'}))].filter(m => m.e && m.left <= 365).sort((a, b) => (a.left < 0) === (b.left < 0) ? (a.left < 0 ? b.e - a.e : a.e - b.e) : (a.left < 0 ? -1 : 1));
+    const nEnd = lst.filter(m => m.left < 0).length, nSoon = lst.length - nEnd;
+    $('#expiring').innerHTML = lst.length ? lst.map((m, i) => {
       const c = m.left < 0 ? 'bad' : m.left <= 180 ? 'warn' : 'info';
       const t = m.left < 0 ? `Berakhir ${Math.round(-m.left)} hr lalu` : `${Math.round(m.left)} hr lagi`;
-      return `<div class="exp-item"><div><div class="n"><span class="sm" style="font-weight:600">${m.tipe}</span> · ${esc(m.inst)}</div><div class="d">Berakhir ${fmtD(m.e)}</div></div><div><span class="chip ${c}">${t}</span></div></div>`;
-    }).join('') : '<div class="empty">Tidak ada MoU/PKS yang berakhir dalam 12 bulan.</div>';
+      const hd = (i === 0 && nEnd) ? `<div class="exp-grp bad">Sudah berakhir (${nEnd})</div>` : (i === nEnd && nSoon) ? `<div class="exp-grp">Akan berakhir dalam 12 bulan (${nSoon})</div>` : '';
+      const det = (m.tipe === 'MoU'
+        ? `<div class="exp-det"><h5>Tentang</h5><p>${esc(m.judul||'—')}</p>${m.nomor?`<h5>Nomor</h5><p>${esc(m.nomor)}</p>`:''}<h5>Jangka waktu</h5><p>${esc(m.jangka||'—')}</p><h5>Ruang lingkup</h5><p>${esc(m.lingkup||'—')}</p></div>`
+        : `<div class="exp-det">${m.nomor?`<h5>Nomor</h5><p>${esc(m.nomor)}</p>`:''}<h5>Jangka waktu</h5><p>${esc(m.jangka||'—')}</p><h5>Ruang lingkup</h5><p>${esc(m.lingkup||'—')}</p></div>`);
+      return hd + `<details class="exp-d"><summary class="exp-item"><div><div class="n"><span class="sm" style="font-weight:600">${m.tipe}</span> · ${esc(m.inst)}</div><div class="d">Berakhir ${fmtD(m.e)}</div></div><div><span class="chip ${c}">${t}</span></div></summary>${det}</details>`;
+    }).join('') : '<div class="empty">Tidak ada MoU/PKS yang sudah berakhir atau berakhir dalam 12 bulan.</div>';
   }
 
   /* =========================================================
@@ -1479,7 +1535,7 @@ function initApp() {
       if (open) r += `<tr class="detail"><td></td><td colspan="7"><div class="dgrid">
         <div class="full"><h4>Judul</h4><p>${esc(m.judul||'—')}</p></div>
         <div><h4>Nomor</h4><p>${esc(m.nomor||'—')}</p></div>
-        <div><h4>Jangka waktu</h4><p>${esc(m.jangka||'—')}</p></div>
+        <div><h4>Jangka waktu</h4><p>${esc(m.jangka||'—')}${m.e && !/hingga/i.test(m.jangka)?` (s.d. ${fmtD(m.e)})`:''}</p></div>
         <div><h4>Level</h4><p>${esc(m.level||'—')}</p></div>
         <div><h4>Pemrakarsa</h4><p>${esc(m.pemrakarsa||'—')}</p></div>
         <div><h4>Unit teknis pemrakarsa</h4><p>${esc(m.unit||'—')}</p></div>
@@ -1507,7 +1563,7 @@ function initApp() {
         <div class="full"><h4>Judul</h4><p>${esc(mData.judul||'—')}</p></div>
         <div><h4>Nomor</h4><p>${esc(mData.nomor||'—')}</p></div>
         <div><h4>Masa Berlaku</h4><p>${esc(mData.berlaku)} ${mData.e ? '(s.d. '+fmtD(mData.e)+')' : ''}</p></div>
-        <div><h4>Jangka Waktu</h4><p>${esc(mData.jangka||'—')}</p></div>
+        <div><h4>Jangka Waktu</h4><p>${esc(mData.jangka||'—')}${mData.e && !/hingga/i.test(mData.jangka)?` (s.d. ${fmtD(mData.e)})`:''}</p></div>
         <div><h4>Level Prioritas</h4><p>${esc(mData.level||'—')}</p></div>
         <div><h4>Pemrakarsa</h4><p>${esc(mData.pemrakarsa||'—')}</p></div>
         <div><h4>Unit Teknis</h4><p>${esc(mData.unit||'—')}</p></div>
