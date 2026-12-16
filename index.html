@@ -632,7 +632,7 @@ svg path[data-tip]:hover{filter:brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0
       <select id="fPks" aria-label="Filter status PKS"><option value="">Semua status PKS</option><option value="Sudah ada PKS">Sudah ada PKS</option><option value="Belum ada PKS">Belum ada PKS</option><option value="Belum diisi">Belum diisi</option></select>
       <select id="fTahun" aria-label="Filter tahun"><option value="">Semua tahun</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select>
       <select id="fBerlaku" aria-label="Filter masa berlaku"><option value="">Semua masa berlaku</option><option value="Aktif">Aktif</option><option value="Segera berakhir">Segera berakhir</option><option value="Berakhir">Berakhir</option><option value="Tidak diketahui">Tidak diketahui</option></select>
-      <select id="fLevel" aria-label="Filter level"><option value="">Semua level</option><option value="Mendesak">Mendesak</option><option value="Segera">Segera</option><option value="Biasa">Biasa</option></select>
+      <select id="fLevel" aria-label="Filter level"><option value="">Semua level</option><option value="Sangat Segera">Sangat Segera</option><option value="Segera">Segera</option><option value="Biasa">Biasa</option></select>
       <span class="count" id="mouCount">Menampilkan 2 dari 107 MoU</span>
     </div>
     <div class="tbl-wrap"><table>
@@ -735,6 +735,9 @@ svg path[data-tip]:hover{filter:brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0
   </div>
 </div>
 
+<script>
+function normLevel(v){v=String(v||'').trim();return /^(sangat\s+)?mendesak$|^sangat\s+segera$/i.test(v)?'Sangat Segera':v;}
+</script>
 <script>
 /* ----- KUNCI PASSWORD UNTUK SEMUA LINK DOKUMEN / DRAFT / MEETING -----
    Yang disimpan hanya hash SHA-256 dari password, bukan password-nya.
@@ -1086,7 +1089,7 @@ function handleDataResponse(resData, savedTimeLabel) {
       pksFile: r[12] || "",
       pksUrl: linkPks,
       ket: r[13] || "",
-      level: r[14] || "",
+      level: normLevel(r[14]),
       pemrakarsa: r[15] || "",
       unit: r[16] || ""
     };
@@ -1122,7 +1125,7 @@ function handleDataResponse(resData, savedTimeLabel) {
       kegiatan: r[1] || "",
       materi: r[2] || "",
       inisiator: r[3] || "",
-      level: r[4] || "",
+      level: normLevel(r[4]),
       status: r[5] || "Belum ada status",
       rencana: parseIdx(r[6]),
       realisasi: parseIdx(r[7])
@@ -1230,7 +1233,7 @@ function initApp() {
   const thisYear = TODAY.getFullYear();
   const nYear = MOU.filter(m => m.d && m.d.getFullYear() === thisYear).length;
   const nAktif = MOU.filter(m => m.berlaku === 'Aktif' || m.berlaku === 'Segera berakhir').length;
-  const nUrgent = MOU.filter(m => /^mendesak$/i.test((m.level||'').trim())).length;
+  const nUrgent = MOU.filter(m => /^sangat segera$/i.test((m.level||'').trim())).length;
   const nSegera = MOU.filter(m => /^segera$/i.test((m.level||'').trim())).length;
   const PRG_K = (DATA.progres || []);
   const kpis = [
@@ -1338,8 +1341,8 @@ function initApp() {
   }
   function renderBars(){
     const lv = countBy(MOU, m => (m.level || '').trim() || 'Belum ditentukan');
-    const levelOrder = ['Mendesak', 'Segera', 'Biasa', 'Belum ditentukan'];
-    const levelColor = { 'Mendesak': 'var(--bad)', 'Segera': 'var(--c3)', 'Biasa': '', 'Belum ditentukan': 'var(--c6)' };
+    const levelOrder = ['Sangat Segera', 'Segera', 'Biasa', 'Belum ditentukan'];
+    const levelColor = { 'Sangat Segera': 'var(--bad)', 'Segera': 'var(--c3)', 'Biasa': '', 'Belum ditentukan': 'var(--c6)' };
     if ($('#level')) hbars($('#level'), levelOrder.filter(k => lv[k]).map(k => [k, lv[k], levelColor[k]]));
     const KAT_RULES = [   ['Keuangan & Perbankan', /perbankan|bank|pembiayaan|kredit|keuangan/i],   ['Pengawasan & Penegakan Hukum', /hukum|pengamanan|money|pencucian|pengawasan|pengadaan|\bham\b|halal/i],   ['Sarana & Pembangunan SPPG', /sppg|peralatan|hibah|baja/i],   ['Pemberdayaan, Lingkungan & Daerah', /umkm|transmigrasi|masyarakat|lingkungan|\blh\b|kreatif|diy|daerah|jamiyah|energi/i],   ['Logistik & Bahan Pangan', /logistik|bahan pangan|pangan|perikanan|kelautan/i],   ['Data, Digitalisasi & Informasi', /digital|informasi|transaksi elektronik|\bdata\b/i],   ['SDM, Riset & Pendidikan', /sdm|sppi|riset|edukasi|pelatihan|tridharma|perguruan|pendidikan|psikologi/i],   ['Jaminan Sosial & Kesehatan', /jaminan|kesehatan|balita|ibu hamil|menyusui|menyesui|stunting/i],   ['Sinergi Tugas & Program Gizi', /sinergi|sinergitas|sinergisitas|dukungan|kerja ?sama|pemenuhan gizi|makan bergizi|mbg/i], ]; function katTentang(t){ t=(t||'').trim(); if(!t) return 'Belum dikategorikan'; for (const [k,re] of KAT_RULES) if (re.test(t)) return k; return 'Lainnya'; }  const normT = katTentang;
     const bt = Object.entries(countBy(MOU, m => normT(m.tentang))).sort((a, b) => (a[0]==='Belum dikategorikan') - (b[0]==='Belum dikategorikan') || b[1] - a[1]);
@@ -1587,7 +1590,7 @@ function initApp() {
   opt($('#fPks'), 'Semua status PKS', ['Sudah ada PKS','Belum ada PKS','Belum diisi']);
   opt($('#fTahun'), 'Semua tahun', [...new Set(MOU.filter(m => m.d).map(m => m.d.getFullYear()))].sort().map(String));
   opt($('#fBerlaku'), 'Semua masa berlaku', ['Aktif','Segera berakhir','Berakhir','Tidak diketahui']);
-  const levelRank = { 'Mendesak': 1, 'Segera': 2, 'Biasa': 3 };
+  const levelRank = { 'Sangat Segera': 1, 'Segera': 2, 'Biasa': 3 };
   opt($('#fLevel'), 'Semua level', [...new Set(MOU.map(m => (m.level||'').trim()).filter(Boolean))].sort((a, b) => (levelRank[a] || 99) - (levelRank[b] || 99) || a.localeCompare(b)));
 
   let sortK = 'no', sortDir = 1; const openRows = new Set();
