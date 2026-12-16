@@ -1155,6 +1155,7 @@ function initApp() {
     link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
     shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'
   };
   const nPksLinked = MOU.filter(m => m.hasPks).length;
@@ -1163,15 +1164,30 @@ function initApp() {
   const nAktif = MOU.filter(m => m.berlaku === 'Aktif' || m.berlaku === 'Segera berakhir').length;
   const nUrgent = MOU.filter(m => /^mendesak$/i.test((m.level||'').trim())).length;
   const nSegera = MOU.filter(m => /^segera$/i.test((m.level||'').trim())).length;
+  const PRG_K = (DATA.progres || []);
   const kpis = [
-    {i:'doc', l:'Total MoU', v:MOU.length, s:`${MOU.filter(m=>m.d).length} bertanggal · sejak ${fmtD(MOU.filter(m=>m.d).sort((a,b)=>a.d-b.d)[0]?.d)}`},
-    {i:'hand', l:'Total PKS', v:PKS.length, s:`${PKS.filter(p=>p.d&&p.d.getFullYear()===thisYear).length} ditandatangani tahun ${thisYear}`},
-    {i:'link', l:'MoU berlanjut ke PKS', v:nPksLinked, s:`${Math.round(nPksLinked/(MOU.length||1)*100)}% dari seluruh MoU`, bar:nPksLinked/(MOU.length||1)},
-    {i:'cal', l:`MoU tahun ${thisYear}`, v:nYear, s:`dari ${MOU.length} MoU tercatat`, bar:nYear/(MOU.length||1)},
-    {i:'shield', l:'MoU masih berlaku', v:nAktif, s:`${MOU.filter(m=>m.berlaku==='Segera berakhir').length} berakhir ≤ 6 bulan`, bar:nAktif/(MOU.length||1)},
-    {i:'alert', l:'Mendesak', v:nUrgent, s:`${nSegera} segera`}
+    {i:'doc', go:'#mouBody', set:{}, l:'Total MoU', v:MOU.length, s:`${MOU.filter(m=>m.d).length} bertanggal · sejak ${fmtD(MOU.filter(m=>m.d).sort((a,b)=>a.d-b.d)[0]?.d)}`},
+    {i:'hand', go:'#pksBody', l:'Total PKS', v:PKS.length, s:`${PKS.filter(p=>p.d&&p.d.getFullYear()===thisYear).length} ditandatangani tahun ${thisYear}`},
+    {i:'link', go:'#mouBody', set:{fPks:'Sudah ada PKS'}, l:'MoU berlanjut ke PKS', v:nPksLinked, s:`${Math.round(nPksLinked/(MOU.length||1)*100)}% dari seluruh MoU`, bar:nPksLinked/(MOU.length||1)},
+    {i:'cal', go:'#mouBody', set:{fTahun:String(thisYear)}, l:`MoU tahun ${thisYear}`, v:nYear, s:`dari ${MOU.length} MoU tercatat`, bar:nYear/(MOU.length||1)},
+    {i:'shield', go:'#mouBody', set:{fBerlaku:'Masih berlaku'}, l:'MoU masih berlaku', v:nAktif, s:`${MOU.filter(m=>m.berlaku==='Segera berakhir').length} berakhir ≤ 6 bulan`, bar:nAktif/(MOU.length||1)},
+    {i:'prog', l:'MoU & PKS sedang proses', v:PRG_K.length, s: PRG_K.length ? Object.entries(countBy(PRG_K, x => x.status)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v]) => `${v} ${k}`).join(' · ') : 'Data progres belum dimuat', go:'#prgStats'}
   ];
-  $('#kpis').innerHTML = kpis.map(k => `<div class="card kpi"><div class="ic">${ic[k.i]}</div><div class="lbl">${k.l}</div><div class="val" data-v="${k.v}">0</div><div class="sub">${esc(k.s)}</div>${k.bar!=null?`<div class="bar"><i style="width:${(k.bar*100).toFixed(1)}%"></i></div>`:''}</div>`).join('');
+  $('#kpis').innerHTML = kpis.map(k => `<div class="card kpi"${k.go?` data-go="${k.go}" data-set='${esc(JSON.stringify(k.set||null))}' role="button" tabindex="0" title="Klik untuk melihat daftarnya" style="cursor:pointer"`:''}><div class="ic">${ic[k.i]}</div><div class="lbl">${k.l}</div><div class="val" data-v="${k.v}">0</div><div class="sub">${esc(k.s)}</div>${k.bar!=null?`<div class="bar"><i style="width:${(k.bar*100).toFixed(1)}%"></i></div>`:''}</div>`).join('');
+  document.querySelectorAll('.kpi[data-go]').forEach(el => {
+    const go = () => {
+      let set = null; try { set = JSON.parse(el.dataset.set || 'null'); } catch(e) {}
+      if (set) {
+        const fb = document.getElementById('fBerlaku');
+        if (fb && set.fBerlaku === 'Masih berlaku' && ![...fb.options].some(o => o.value === 'Masih berlaku')) fb.insertAdjacentHTML('afterbegin', '<option value="Masih berlaku">Masih berlaku</option>'), fb.insertBefore(fb.options[1], fb.options[0]);
+        const q = document.getElementById('q'); if (q) q.value = '';
+        ['fJenis','fPks','fTahun','fBerlaku','fLevel'].forEach(id => { const s = document.getElementById(id); if (s) s.value = (set[id] ?? ''); });
+        const s0 = document.getElementById('fJenis'); if (s0) { s0.dispatchEvent(new Event('change', {bubbles:true})); s0.dispatchEvent(new Event('input', {bubbles:true})); }
+      }
+      const t = document.querySelector(el.dataset.go); if (t) (t.closest('.card') || t).scrollIntoView({behavior:'smooth', block:'start'});
+    };
+    el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter') go(); };
+  });
   document.querySelectorAll('.kpi .val').forEach(el => { const t = +el.dataset.v, t0 = performance.now(); const step = n => { const p = Math.min(1,(n-t0)/700); el.textContent = Math.round(t*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
 
   /* TOOLTIP */
@@ -1496,7 +1512,7 @@ function initApp() {
     let rows = MOU.filter(m => (!fj || (JENIS_LABEL[m.J]||m.J) === fj) 
       && (!fp || m.pksLbl === fp) 
       && (!ft || (m.d && String(m.d.getFullYear()) === ft)) 
-      && (!fb || m.berlaku === fb)
+      && (!fb || (fb === 'Masih berlaku' ? (m.berlaku === 'Aktif' || m.berlaku === 'Segera berakhir') : m.berlaku === fb))
       && (!fl || (m.level||'').trim() === fl)
       && (!q || [m.nama, m.judul, m.nomor, m.lingkup, m.tentang, m.pemrakarsa, m.unit, m.level].join(' ').toLowerCase().includes(q)));
     
