@@ -450,7 +450,7 @@ svg path[data-tip]:hover{filter:brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0
 
   <!-- FITUR KALENDER KEGIATAN KERMAMIT -->
   <h2 class="section-title">Kalender Kegiatan Kermamit</h2>
-  <p class="section-sub">Bersumber langsung dari sheet <b>Kegiatan Kermamit</b>. Klik tanggal untuk melihat rincian rapat, undangan, PIC, lokasi/tautan Zoom, dan laporan.</p>
+  <p class="section-sub">Bersumber langsung dari sheet <b>Kegiatan Kermamit</b>. Klik tanggal untuk melihat rincian rapat, undangan, PIC, lokasi/tautan Zoom, laporan, dan telaah staf.</p>
   <div class="card panel" style="margin-top:12px">
     <div class="cal-layout">
       <div>
@@ -1151,7 +1151,9 @@ function handleDataResponse(resData, savedTimeLabel) {
       lokasiText: cleanText(lokRaw),
       lokasiUrl: extractUrl(lokRaw),
       lampLaporanText: cleanText(r[11]),
-      lampLaporanUrl: extractUrl(r[11])
+      lampLaporanUrl: extractUrl(r[11]),
+      telaahText: cleanText(r[12]),
+      telaahUrl: extractUrl(r[12])
     };
   }).filter(k => k.kegiatan && k.d);
 
@@ -1416,6 +1418,7 @@ function initApp() {
       if (isUrl(ev.lokasiUrl)) btns += `<a class="doc-btn" href="${esc(ev.lokasiUrl)}" target="_blank" rel="noopener">${docIcon}Link Meeting</a>`;
       if (isUrl(ev.lampUndanganUrl)) btns += `<a class="doc-btn" href="${esc(ev.lampUndanganUrl)}" target="_blank" rel="noopener">${docIcon}Undangan</a>`;
       if (isUrl(ev.lampLaporanUrl)) btns += `<a class="doc-btn" href="${esc(ev.lampLaporanUrl)}" target="_blank" rel="noopener">${docIcon}Laporan</a>`;
+      if (isUrl(ev.telaahUrl)) btns += `<a class="doc-btn" href="${esc(ev.telaahUrl)}" target="_blank" rel="noopener">${docIcon}Telaah Staf</a>`;
 
       return `<div class="cal-agenda-item ${stCls}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
