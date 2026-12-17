@@ -718,7 +718,7 @@ svg path[data-tip]:hover{filter:brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0
 <div id="mouModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
   <div style="background:var(--surface); color:var(--text); width:100%; max-width:550px; max-height:85vh; border-radius:18px; border:1px solid var(--border); overflow-y:auto; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.3); position:relative;">
     <button onclick="closeMouModal()" style="position:absolute; right:14px; top:14px; border:none; background:var(--mute-soft); color:var(--text); width:32px; height:32px; border-radius:50%; font-weight:bold; cursor:pointer; font-size:16px;">✕</button>
-    <h3 style="margin-top:0; padding-right:30px; font-size:16px; color:var(--primary-strong);">Detail Nota Kesepahaman</h3>
+    <h3 id="mouModalTitle" style="margin-top:0; padding-right:30px; font-size:16px; color:var(--primary-strong);">Detail Nota Kesepahaman</h3>
     <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
     <div id="modalContent" class="dgrid" style="grid-template-columns:1fr !important; gap:12px;"></div>
   </div>
@@ -1111,7 +1111,8 @@ function handleDataResponse(resData, savedTimeLabel) {
       lingkup: String(r[8] ?? '').replace(/\r/g, '').trim(),
       ket: r[9] || "",
       aksi: String(r[10] ?? '').replace(/\r/g, '').trim(),
-      jangka: String(r[11] ?? '').trim()
+      jangka: String(r[11] ?? '').trim(),
+      judul: String(r[12] ?? '').replace(/\r/g, '').trim()
     };
   }).filter(p => p.instansi);
 
@@ -1660,6 +1661,12 @@ function initApp() {
     }).join('') : `<tr><td colspan="8" class="empty">Tidak ada MoU yang cocok dengan pencarian.</td></tr>`;
   }
 
+  function showMobilePopup(html, title){
+    const t = document.getElementById('mouModalTitle'); if (t) t.textContent = title || 'Detail Nota Kesepahaman';
+    const modalEl = document.getElementById('mouModal'), contentEl = document.getElementById('modalContent');
+    if (modalEl && contentEl) { contentEl.innerHTML = html; modalEl.style.display = 'flex'; return true; }
+    return false;
+  }
   function handleRowClick(e) {
     if (e.target.closest('a')) return; 
     const targetEl = e.target.closest('[data-no]');
@@ -1688,12 +1695,7 @@ function initApp() {
           ${isUrl(mData.pksUrl) ? `<a class="doc-btn" href="${esc(mData.pksUrl)}" target="_blank" rel="noopener">📄 Buka Dokumen PKS</a>` : ''}
         </div>
       `;
-      const modalEl = document.getElementById('mouModal');
-      const contentEl = document.getElementById('modalContent');
-      if (modalEl && contentEl) {
-        contentEl.innerHTML = html;
-        modalEl.style.display = 'flex';
-      }
+      showMobilePopup(html, 'Detail Nota Kesepahaman');
     } else {
       openRows.has(nId) ? openRows.delete(nId) : openRows.add(nId); 
       renderMou(); 
@@ -1716,13 +1718,13 @@ function initApp() {
   const pksOpen = new Set();
   function renderPks(){
     const q = $('#q2').value.trim().toLowerCase();
-    const rows = DATA.pks.filter(p => !q || [p.instansi, p.nomor, p.unit, p.jenis, p.ket, p.lingkup, p.jangka].join(' ').toLowerCase().includes(q));
+    const rows = DATA.pks.filter(p => !q || [p.instansi, p.judul, p.nomor, p.unit, p.jenis, p.ket, p.lingkup, p.jangka].join(' ').toLowerCase().includes(q));
     $('#pksCount').textContent = `Menampilkan ${rows.length} dari ${DATA.pks.length} entri`;
     $('#pksBody').innerHTML = rows.map(p => {
       const id = String(p.no), open = pksOpen.has(id);
-      let r = `<tr class="row${open?' open':''}" data-pks="${esc(id)}" tabindex="0" aria-expanded="${open}"><td class="num">${p.no ?? '—'}</td><td><div class="inst">${esc(p.inst)}</div>${p.ket?`<div class="sm">${esc(p.ket)}</div>`:''}${/tdk|tidak/i.test(p.db)?' <span class="chip warn" style="margin-top:4px">Belum di DB</span>':''}</td><td><span class="sm" style="white-space:nowrap">${esc(JENIS_LABEL[(p.jenis||'').toUpperCase()]||p.jenis||'—')}</span></td><td style="white-space:nowrap">${p.d?fmtD(p.d):'<span class="sm">—</span>'}</td><td><span class="sm">${esc(p.nomor||'—')}</span></td><td>${esc(p.unit||'—')}</td><td>${berlakuChip(p)}</td><td>${isUrl(p.url)?`<a class="doc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${docIcon}Buka</a>`:`<span class="sm">${esc(p.file||'—')}</span>`}</td></tr>`;
+      let r = `<tr class="row${open?' open':''}" data-pks="${esc(id)}" tabindex="0" aria-expanded="${open}"><td class="num">${p.no ?? '—'}</td><td><div class="inst">${esc(p.inst)}</div>${p.judul?`<div class="sm">${esc(p.judul.length>90?p.judul.slice(0,90)+'…':p.judul)}</div>`:''}${/tdk|tidak/i.test(p.db)?' <span class="chip warn" style="margin-top:4px">Belum di DB</span>':''}</td><td><span class="sm" style="white-space:nowrap">${esc(JENIS_LABEL[(p.jenis||'').toUpperCase()]||p.jenis||'—')}</span></td><td style="white-space:nowrap">${p.d?fmtD(p.d):'<span class="sm">—</span>'}</td><td><span class="sm">${esc(p.nomor||'—')}</span></td><td>${esc(p.unit||'—')}</td><td>${berlakuChip(p)}</td><td>${isUrl(p.url)?`<a class="doc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${docIcon}Buka</a>`:`<span class="sm">${esc(p.file||'—')}</span>`}</td></tr>`;
       if (open) r += `<tr class="detail"><td></td><td colspan="7"><div class="dgrid">
-        <div class="full"><h4>Judul / instansi</h4><p>${esc(p.instansi||'—')}</p></div>
+        <div class="full"><h4>Judul</h4><p>${esc(p.judul||'—')}</p></div>
         <div><h4>Nomor</h4><p>${esc(p.nomor||'—')}</p></div>
         <div><h4>Jangka waktu</h4><p>${esc(p.jangka||'—')}${p.e && !/hingga/i.test(p.jangka)?` (s.d. ${fmtD(p.e)})`:''}</p></div>
         <div><h4>Unit kerja</h4><p>${esc(p.unit||'—')}</p></div>
@@ -1733,7 +1735,21 @@ function initApp() {
       return r;
     }).join('') || `<tr><td colspan="8" class="empty">Tidak ada PKS yang cocok.</td></tr>`;
   }
-  $('#pksBody').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (!tr) return; const id = tr.dataset.pks; pksOpen.has(id) ? pksOpen.delete(id) : pksOpen.add(id); renderPks(); };
+  $('#pksBody').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (!tr) return; const id = tr.dataset.pks;
+    if (window.innerWidth <= 768) { const p = DATA.pks.find(x => String(x.no) === id); if (p && showMobilePopup(`
+        <div class="full"><h4>Instansi</h4><p><b>${esc(p.inst)}</b></p></div>
+        <div class="full"><h4>Judul</h4><p>${esc(p.judul||'—')}</p></div>
+        <div><h4>Nomor</h4><p>${esc(p.nomor||'—')}</p></div>
+        <div><h4>Tanggal</h4><p>${p.d?fmtD(p.d):esc(p.tgl||'—')}</p></div>
+        <div><h4>Masa Berlaku</h4><p>${esc(p.berlaku||'—')} ${p.e ? '(s.d. '+fmtD(p.e)+')' : ''}</p></div>
+        <div><h4>Jangka Waktu</h4><p>${esc(p.jangka||'—')}</p></div>
+        <div><h4>Unit Kerja</h4><p>${esc(p.unit||'—')}</p></div>
+        <div><h4>Jenis Instansi</h4><p>${esc(JENIS_LABEL[p.jenis]||p.jenis||'—')}</p></div>
+        <div class="full"><h4>Ruang Lingkup</h4><p>${esc(p.lingkup||'—')}</p></div>
+        ${p.aksi?`<div class="full"><h4>Rencana Aksi</h4><p>${esc(p.aksi)}</p></div>`:''}
+        ${p.ket?`<div class="full"><h4>Keterangan</h4><p>${esc(p.ket)}</p></div>`:''}
+        <div class="full" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">${isUrl(p.url)?`<a class="doc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">📄 Buka Dokumen PKS</a>`:''}</div>`, 'Detail Perjanjian Kerja Sama')) return; }
+    pksOpen.has(id) ? pksOpen.delete(id) : pksOpen.add(id); renderPks(); };
   $('#pksBody').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.row')) { e.preventDefault(); e.target.click(); } };
   $('#q2').oninput = renderPks;
 
@@ -1799,7 +1815,17 @@ function initApp() {
       return r;
     }).join('') : `<tr><td colspan="6" class="empty">Tidak ada entri yang cocok.</td></tr>`;
   }
-  $('#prgBody').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (!tr) return; const id = tr.dataset.prg; prgOpen.has(id) ? prgOpen.delete(id) : prgOpen.add(id); renderProgres(); };
+  $('#prgBody').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr.row'); if (!tr) return; const id = tr.dataset.prg;
+    if (window.innerWidth <= 768) { const x = PRG.find(y => String(y.no) === id); if (x && showMobilePopup(`
+        <div class="full"><h4>Instansi</h4><p><b>${esc(x.instansi)}</b></p></div>
+        <div class="full"><h4>Judul</h4><p>${esc(x.judul||'—')}</p></div>
+        <div><h4>Status</h4><p>${esc(x.status||'—')}</p></div>
+        <div><h4>PIC</h4><p>${esc(x.pic||'—')}</p></div>
+        <div><h4>Jenis Instansi</h4><p>${esc(prgNiceJenis(x.jenis))}</p></div>
+        <div class="full"><h4>Ruang Lingkup</h4><p>${esc(x.lingkup||'—')}</p></div>
+        ${x.outcome?`<div class="full"><h4>Target Outcome</h4><p>${esc(x.outcome)}</p></div>`:''}
+        <div class="full" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">${isUrl(x.draftUrl)?`<a class="doc-btn" href="${esc(x.draftUrl)}" target="_blank" rel="noopener">📄 Buka Draft</a>`:''}</div>`, 'Detail MoU/PKS Sedang Proses')) return; }
+    prgOpen.has(id) ? prgOpen.delete(id) : prgOpen.add(id); renderProgres(); };
   $('#prgBody').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.row')) { e.preventDefault(); e.target.click(); } };
   ['#q3', '#fPrgJenis', '#fPrgPic'].forEach(sel => { $(sel).oninput = renderProgres; });
 
