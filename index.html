@@ -387,7 +387,8 @@ svg path[data-tip]:hover{filter:brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0
 .r27-legend i.dia{border-radius:2px;transform:rotate(45deg);width:9px;height:9px}
 .r27-gantt{border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:560px;background:var(--surface)}
 .r27-g{min-width:900px;position:relative}
-.r27-hd,.r27-r,.r27-grp{display:grid;grid-template-columns:290px 1fr}
+.r27-gantt{--r27nm:290px}
+.r27-hd,.r27-r,.r27-grp{display:grid;grid-template-columns:var(--r27nm) 1fr}
 .r27-hd{position:sticky;top:0;z-index:3;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--muted)}
 .r27-hd>div:first-child{padding:9px 14px;position:sticky;left:0;background:var(--surface-2);z-index:4}
 .r27-months{display:grid;grid-template-columns:repeat(12,1fr)}
@@ -474,6 +475,31 @@ path.r27-land,path.r27-wk{cursor:pointer;transition:opacity .2s}
 .r27-maplegend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--border)}
 .r27-maplegend i.ring{background:#38BDF8;box-shadow:0 0 0 2.5px #F3D58B}
 .r27-maplegend i.prov{border-radius:3px;width:16px;background:#C9A35A;border-color:#F3D58B;box-shadow:none}
+
+/* ===== Tampilan HP ===== */
+@media (max-width:768px){
+  .brand{flex-direction:row!important;align-items:center!important;gap:10px!important}
+  .logo-chip img{height:46px!important}
+  .deputi{border-left:1px solid rgba(255,255,255,.35)!important;padding-left:10px!important}
+  .deputi small{font-size:9.5px}
+  .deputi strong{font-size:13px;line-height:1.25}
+  .r27-gantt{--r27nm:150px;max-height:480px}
+  .r27-g{min-width:calc(var(--r27nm) + 1320px)}
+  .r27-months span{font-size:12.5px;padding:10px 0}
+  .r27-nm{font-size:11.5px;padding:8px 10px}
+  .r27-nm small{font-size:10px}
+  .r27-hd>div:first-child,.r27-grp>div:first-child{padding:7px 10px}
+  .r27-legend,.r27-maplegend{gap:6px 12px;font-size:11px}
+  .r27-search{min-width:0;width:100%}
+  .r27-kpi{padding:12px 14px}
+  .r27-kpi .v{font-size:22px}
+  #r27Map{height:300px!important}
+  .r27-mapstat{left:8px;bottom:8px;padding:6px 10px;gap:10px;font-size:10.5px}
+  .r27-mapstat b{font-size:14px}
+  .r27-step{grid-template-columns:18px 1fr;row-gap:0}
+  .r27-step>div:last-child{grid-column:2}
+  .r27-mapfilters .pill{padding:5px 10px;font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -1328,7 +1354,7 @@ function r27Render(){
       h += `<div class="r27-r${openId===id?' on':''}" data-id="${id}" tabindex="0" role="button"><div class="r27-nm">${esc(g.nama)}<small>${g.ag.length} agenda · ${(()=>{const a=BLN[P(first.m).getMonth()], z=BLN[P(last.s||last.m).getMonth()]; return a===z ? a : a+'–'+z;})()}</small></div><div class="r27-tr">${dots}</div></div>`;
     });
     if (!list.length) h += `<div class="empty">Tidak ada kegiatan yang cocok.</div>`;
-    if (TODAY >= Y0 && TODAY < Y1) h += `<div class="r27-today" style="left:calc(290px + (100% - 290px) * ${pos(TODAY)/100})"></div>`;
+    if (TODAY >= Y0 && TODAY < Y1) h += `<div class="r27-today" style="left:calc(var(--r27nm) + (100% - var(--r27nm)) * ${pos(TODAY)/100})"></div>`;
     h += `</div>`;
     $('#r27Gantt').innerHTML = h;
     $('#r27Gantt').querySelectorAll('.r27-r').forEach(r => {
@@ -1349,7 +1375,7 @@ function r27Render(){
   $('#r27Q').oninput = e => { q = e.target.value.trim().toLowerCase(); drawGantt(); };
   drawFilters(); drawGantt(); drawDetail();
   /* gulir ke bulan berjalan */
-  setTimeout(() => { const gw = $('#r27Gantt'); if (TODAY >= Y0 && TODAY < Y1) gw.scrollLeft = Math.max(0, (gw.scrollWidth - 290) * pos(TODAY)/100 - 200); }, 50);
+  setTimeout(() => { const gw = $('#r27Gantt'); if (TODAY >= Y0 && TODAY < Y1) { const nm = parseFloat(getComputedStyle(gw).getPropertyValue('--r27nm')) || 290; gw.scrollLeft = Math.max(0, (gw.scrollWidth - nm) * pos(TODAY)/100 - 120); } }, 50);
 
   /* Agenda terdekat */
   const ev = [];
@@ -1397,7 +1423,7 @@ function r27Render(){
     if (!window.L) { $('#r27Map').innerHTML = '<div class="empty">Peta belum termuat. Periksa koneksi internet lalu muat ulang halaman.</div>'; return; }
     if (!G.map) {
       const svgR = L.svg({ padding: 0.5 });
-      G.map = L.map('r27Map', { zoomControl:true, scrollWheelZoom:false, attributionControl:true, minZoom:4, maxZoom:10, zoomSnap:0.25, renderer: svgR, maxBounds:[[-14,90],[9,145]] }).setView([-2.3, 118], 5);
+      G.map = L.map('r27Map', { zoomControl:true, scrollWheelZoom:false, attributionControl:true, minZoom: innerWidth < 700 ? 3 : 4, maxZoom:10, zoomSnap:0.25, renderer: svgR, maxBounds:[[-14,90],[9,145]] }).setView([-2.3, 118], 5);
       G.map.attributionControl.setPrefix(false);
       G.map.attributionControl.addAttribution('Batas wilayah: GADM');
       const nmProv = n => String(n).replace(/([a-z])([A-Z])/g, '$1 $2').replace('Jakarta Raya','DKI Jakarta').replace('Yogyakarta','DI Yogyakarta');
@@ -1427,7 +1453,7 @@ function r27Render(){
         svg.insertBefore(defs, svg.firstChild);
       }
       G.map.on('click', () => G.map.scrollWheelZoom.enable());
-      const Reset = L.Control.extend({ options:{ position:'topleft' }, onAdd: () => { const b = L.DomUtil.create('a','r27-reset'); b.href='#'; b.title='Lihat seluruh Indonesia'; b.innerHTML='⤢'; L.DomEvent.on(b,'click',e=>{ L.DomEvent.stop(e); G.map.closePopup(); G.map.flyTo([-2.3,118],5,{duration:.9}); }); const w=L.DomUtil.create('div','leaflet-bar'); w.appendChild(b); return w; } });
+      const Reset = L.Control.extend({ options:{ position:'topleft' }, onAdd: () => { const b = L.DomUtil.create('a','r27-reset'); b.href='#'; b.title='Lihat seluruh Indonesia'; b.innerHTML='⤢'; L.DomEvent.on(b,'click',e=>{ L.DomEvent.stop(e); G.map.closePopup(); if (innerWidth < 700) G.map.flyToBounds([[-11,95],[6,141]],{duration:.9,padding:[8,8]}); else G.map.flyTo([-2.3,118],5,{duration:.9}); }); const w=L.DomUtil.create('div','leaflet-bar'); w.appendChild(b); return w; } });
       new Reset().addTo(G.map);
     }
     const map27 = G.map;
@@ -1451,7 +1477,7 @@ function r27Render(){
       mk.on('click', () => { G.map.closePopup(); G.map.flyTo(ll, Math.max(G.map.getZoom(), 8), { duration: .9 }); G.map.once('moveend', () => mk.openPopup()); });
       mk.addTo(G.layer); markers[kota] = mk;
     });
-    if (pts.length) map27.fitBounds(pts, { padding:[24,24], maxZoom: 6 });
+    if (pts.length) { const fit = () => { map27.invalidateSize(); map27.fitBounds(pts, { padding: innerWidth < 700 ? [8,8] : [24,24], maxZoom: 6 }); }; fit(); if (!G.ro) { G.ro = 1; addEventListener('resize', () => { clearTimeout(G.rt); G.rt = setTimeout(fit, 250); }); } }
   };
   drawMapFilters();
   const muatLeaflet = cb => {
