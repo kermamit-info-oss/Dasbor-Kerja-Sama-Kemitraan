@@ -1350,9 +1350,10 @@ function r27Render(){
 
   let markers = {};
   const G = window._r27 = window._r27 || { map:null, layer:null, tiles:null };
-  const tileUrl = () => document.documentElement.getAttribute('data-theme') === 'dark'
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  const gelap = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const tileUrl = () => ESRI + (gelap() ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base') + '/MapServer/tile/{z}/{y}/{x}';
+  const labelUrl = () => ESRI + (gelap() ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference') + '/MapServer/tile/{z}/{y}/{x}';
 
   const drawMap = () => {
     const sel = titik.filter(t => fJ==='Semua' || t.j===fJ);
@@ -1372,9 +1373,12 @@ function r27Render(){
     if (!window.L) { $('#r27Map').innerHTML = '<div class="empty">Peta belum termuat. Periksa koneksi internet lalu muat ulang halaman.</div>'; return; }
     if (!G.map) {
       G.map = L.map('r27Map', { zoomControl:true, scrollWheelZoom:false, attributionControl:true, minZoom:4, maxBounds:[[-14,90],[9,145]] }).setView([-2.3, 118], 5);
-      G.tiles = L.tileLayer(tileUrl(), { subdomains:'abcd', maxZoom:18, attribution:'&copy; OpenStreetMap &copy; CARTO' }).addTo(G.map);
+      G.tiles = L.tileLayer(tileUrl(), { maxZoom:16, attribution:'Peta &copy; Esri' }).addTo(G.map);
+      G.label = L.tileLayer(labelUrl(), { maxZoom:16, pane:'overlayPane' }).addTo(G.map);
+      let gagal = 0;
+      G.tiles.on('tileerror', () => { if (++gagal === 4) { G.label.remove(); G.tiles.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png'); G.map.attributionControl.addAttribution('&copy; OpenStreetMap'); } });
       G.map.on('click', () => G.map.scrollWheelZoom.enable());
-      new MutationObserver(() => G.tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+      new MutationObserver(() => { G.tiles.setUrl(tileUrl()); if (G.label) G.label.setUrl(labelUrl()); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
     }
     const map27 = G.map;
     if (G.layer) G.layer.remove();
