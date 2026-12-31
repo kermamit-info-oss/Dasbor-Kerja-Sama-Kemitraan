@@ -1107,7 +1107,7 @@ async function fetchRealtimeData(forceRefresh = true, isAutoMidnight = false) {
 
   const url = API_URL + (forceRefresh ? "?nocache=1" : "");
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
 
   const onSuccess = (data) => {
     const todayWIB = getTodayWIB();
@@ -1143,7 +1143,7 @@ async function fetchRealtimeData(forceRefresh = true, isAutoMidnight = false) {
       delete window[cbName];
       script.remove();
       if (statusEl) statusEl.innerHTML = "<span style='color:var(--bad)'>Waktu habis. Data terakhir dipertahankan.</span>";
-    }, 15000);
+    }, 45000);
 
     window[cbName] = function(data) {
       clearTimeout(jsonpTimer);
